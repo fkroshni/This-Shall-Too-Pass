@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Haven — Calm Anxiety &amp; Panic Relief</title>
+  <style>
+    /* =================================================================
+       DESIGN TOKENS & ADAPTIVE THEME VARIABLES
+    ================================================================== */
+    :root {
+      --bg-cream: #F8F6F1;
+      --bg-linen: #EFECE4;
+      --bg-card: rgba(255, 255, 255, 0.72);
+      --border-soft: #E5E0D5;
+
+      --sage-50: #F2F5F2;
+      --sage-100: #E3EAE3;
+      --sage-200: #C8D6C9;
+      --sage-300: #A5BBA7;
+      --sage-400: #84A087;
+      --sage-500: #68856B;
+      --sage-600: #516B54;
+
+      --terracotta-50: #FAF3EF;
+      --terracotta-100: #F2E0D5;
+      --terracotta-200: #E2BEAA;
+      --terracotta-400: #C88D6E;
+      --terracotta-500: #B57656;
+
+      --charcoal: #3A3E3B;
+      --charcoal-soft: #5E645F;
+      --charcoal-muted: #8A908B;
+
+      /* Adaptive ambient variables (updated dynamically by Mood/Intensity) */
+      --ambient-blob-1: rgba(200, 214, 201, 0.42);
+      --ambient-blob-2: rgba(242, 224, 213, 0.35);
+      --ambient-speed: 20s;
+      --accent-active: #68856B;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-full: 9999px;
+      --shadow-soft: 0 8px 30px rgba(58, 62, 59, 0.05);
+      --shadow-sm: 0 2px 10px rgba(58, 62, 59, 0.04);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-cream);
+      color: var(--charcoal);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--sage-400);
+      outline-offset: 2px;
+    }
+
+    /* =================================================================
+       ADAPTIVE AMBIENT BACKGROUND BLOBS
+    ================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      transition: background-color 1.8s ease, transform 1.8s ease;
+      animation: floatBlob var(--ambient-speed) ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .blob-1 {
+      width: 52vw;
+      height: 52vw;
+      max-width: 580px;
+      max-height: 580px;
+      top: -12%;
+      left: -10%;
+      background-color: var(--ambient-blob-1);
+    }
+
+    .blob-2 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 520px;
+      max-height: 520px;
+      bottom: -14%;
+      right: -10%;
+      background-color: var(--ambient-blob-2);
+      animation-delay: -7s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, 24px) scale(1.06); }
+      100% { transform: translate(-20px, -18px) scale(0.96); }
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =================================================================
+       HEADER
+    ================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 246, 241, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--sage-100);
+      color: var(--sage-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--charcoal-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-full);
+      background: rgba(239, 236, 228, 0.85);
+      color: var(--charcoal-soft);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    }
+
+    .icon-pill:hover {
+      background: var(--sage-100);
+      color: var(--charcoal);
+    }
+
+    .icon-pill.playing {
+      background: var(--sage-100);
+      color: var(--sage-600);
+    }
+
+    .panic-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      background: var(--terracotta-400);
+      color: var(--bg-cream);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 3px 12px rgba(181, 118, 86, 0.25);
+      transition: background 0.25s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .panic-btn:hover {
+      background: var(--terracotta-500);
+      transform: translateY(-1px);
+    }
+
+    .panic-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bg-cream);
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* =================================================================
+       NAVIGATION TABS
+    ================================================================== */
+    .tab-nav {
+      padding: 16px 0 8px;
+    }
+
+    .tab-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tab-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.84rem;
+      font-weight: 500;
+      background: rgba(239, 236, 228, 0.72);
+      color: var(--charcoal-soft);
+      border: 1px solid transparent;
+      transition: all 0.28s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--sage-100);
+      color: var(--charcoal);
+    }
+
+    .tab-btn.active {
+      background: var(--sage-500);
+      color: var(--bg-cream);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =================================================================
+       CARDS & PANELS
+    ================================================================== */
+    main {
+      flex: 1;
+      padding: 10px 0 36px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: gentleFadeIn 0.55s ease forwards;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes gentleFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 34px; }
+    }
+
+    .card-header {
+      margin-bottom: 22px;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--charcoal);
+    }
+
+    .card-subtitle {
+      font-size: 0.9rem;
+      color: var(--charcoal-muted);
+      margin-top: 4px;
+    }
+
+    .serif-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary {
+      background: var(--sage-500);
+      color: var(--bg-cream);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--sage-600);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-linen);
+      color: var(--charcoal-soft);
+    }
+
+    .btn-secondary:hover {
+      background: var(--sage-100);
+      color: var(--charcoal);
+    }
+
+    .btn-warm {
+      background: var(--terracotta-400);
+      color: var(--bg-cream);
+    }
+
+    .btn-warm:hover {
+      background: var(--terracotta-500);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.78rem;
+    }
+
+    /* Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--sage-100);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--sage-500);
+      border: 3px solid var(--bg-cream);
+      box-shadow: 0 2px 6px rgba(58, 62, 59, 0.2);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: var(--sage-600);
+    }
+
+    input[type="range"].warm-slider::-webkit-slider-thumb {
+      background: var(--terracotta-400);
+    }
+
+    /* Inputs */
+    .text-input, .textarea, .select-input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-cream);
+      font-size: 0.92rem;
+      color: var(--charcoal);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .text-input:focus, .textarea:focus, .select-input:focus {
+      outline: none;
+      border-color: var(--sage-400);
+      box-shadow: 0 0 0 3px rgba(132, 160, 135, 0.16);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.6;
+    }
+
+    /* =================================================================
+       1. ADAPTIVE MOOD BANNER & CHECK-IN
+    ================================================================== */
+    .mood-banner {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.6s ease, border-color 0.6s ease;
+    }
+
+    .mood-banner-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mood-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sage-600);
+    }
+
+    .mood-message {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      color: var(--charcoal);
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mood-option {
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      text-align: center;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mood-option:hover {
+      border-color: var(--sage-300);
+      transform: translateY(-1px);
+    }
+
+    .mood-option.selected {
+      background: var(--sage-50);
+      border-color: var(--sage-500);
+      box-shadow: 0 0 0 2px rgba(104, 133, 107, 0.18);
+    }
+
+    .mood-option.selected.high-alert {
+      background: var(--terracotta-50);
+      border-color: var(--terracotta-400);
+      box-shadow: 0 0 0 2px rgba(200, 141, 110, 0.22);
+    }
+
+    .mood-emoji {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .mood-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    /* Trend Chart Container */
+    .chart-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 24px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--charcoal-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .history-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--sage-100);
+      color: var(--sage-600);
+    }
+
+    .pill-badge.warm {
+      background: var(--terracotta-50);
+      color: var(--terracotta-500);
+    }
+
+    /* =================================================================
+       2. BREATHING PACER WITH SVG PROGRESS RING
+    ================================================================== */
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 520px) {
+      .pattern-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pattern-btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-cream);
+      text-align: left;
+      transition: all 0.25s ease;
+    }
+
+    .pattern-btn:hover {
+      border-color: var(--sage-300);
+    }
+
+    .pattern-btn.active {
+      background: var(--sage-50);
+      border-color: var(--sage-500);
+    }
+
+    .pattern-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    .pattern-ratio {
+      font-size: 0.75rem;
+      color: var(--charcoal-muted);
+      margin-top: 2px;
+    }
+
+    .orb-stage {
+      position: relative;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 22px;
+    }
+
+    .progress-ring {
+      position: absolute;
+      width: 244px;
+      height: 244px;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-bg {
+      fill: none;
+      stroke: var(--sage-100);
+      stroke-width: 6;
+    }
+
+    .progress-ring-fill {
+      fill: none;
+      stroke: var(--sage-500);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.1s linear;
+    }
+
+    .breath-orb {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #DDE6DD, #A5BBA7);
+      box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.6), 0 10px 30px rgba(104, 133, 107, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition-property: transform, background, box-shadow;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+      z-index: 2;
+    }
+
+    .breath-phase-label {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--charcoal);
+    }
+
+    .breath-timer-label {
+      font-size: 0.85rem;
+      color: var(--charcoal-soft);
+      margin-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: var(--charcoal-muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* =================================================================
+       3. 5-4-3-2-1 GROUNDING FLOW
+    ================================================================== */
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-linen);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--sage-400);
+      width: 0%;
+      transition: width 0.6s ease;
+    }
+
+    .ground-step {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      transition: all 0.4s ease;
+    }
+
+    .ground-step.done {
+      background: var(--sage-50);
+      border-color: var(--sage-200);
+    }
+
+    .ground-step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ground-slots {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .ground-slots {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ground-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px 10px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ground-slot.checked {
+      background: rgba(227, 234, 227, 0.5);
+      border-color: var(--sage-300);
+    }
+
+    .slot-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--sage-300);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--bg-cream);
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .ground-slot.checked .slot-check {
+      background: var(--sage-500);
+      border-color: var(--sage-500);
+    }
+
+    .slot-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.85rem;
+      color: var(--charcoal);
+      outline: none;
+      min-width: 0;
+    }
+
+    .slot-input::placeholder {
+      color: var(--charcoal-muted);
+      opacity: 0.75;
+    }
+
+    /* =================================================================
+       5. AMBIENT SOUNDSCAPE MIXER & VISUALIZER
+    ================================================================== */
+    .visualizer-box {
+      height: 64px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+    }
+
+    .vis-bar {
+      width: 6px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--sage-300);
+      transition: height 0.14s ease, background-color 0.3s ease;
+    }
+
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .mixer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mixer-channel {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .mixer-channel.active {
+      background: var(--sage-50);
+      border-color: var(--sage-300);
+    }
+
+    .channel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .channel-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .channel-desc {
+      font-size: 0.74rem;
+      color: var(--charcoal-muted);
+    }
+
+    /* =================================================================
+       6. AFFIRMATION DECK & WORRY RELEASE
+    ================================================================== */
+    .affirmation-card {
+      min-height: 230px;
+      padding: 36px 28px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      position: relative;
+      transition: transform 0.3s ease, opacity 0.3s ease, border-color 0.3s ease;
+    }
+
+    .affirmation-card:active {
+      cursor: grabbing;
+    }
+
+    .affirmation-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 3.2vw, 1.75rem);
+      line-height: 1.45;
+      color: var(--charcoal);
+      transition: opacity 0.25s ease;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      color: var(--charcoal-muted);
+      transition: all 0.2s ease;
+    }
+
+    .fav-btn.is-fav {
+      color: var(--terracotta-500);
+      background: var(--terracotta-50);
+      border-color: var(--terracotta-200);
+    }
+
+    .custom-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--sage-50);
+      border: 1px solid var(--sage-100);
+      font-size: 0.85rem;
+    }
+
+    /* Worry dissolve animation */
+    .worry-stage {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .worry-ghost {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-cream);
+      color: var(--charcoal-soft);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .worry-ghost.dissolving {
+      animation: dissolveFloat 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes dissolveFloat {
+      0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      45% { opacity: 0.7; transform: translateY(-18px) scale(0.99); filter: blur(2px); }
+      100% { opacity: 0; transform: translateY(-54px) scale(0.94); filter: blur(10px); }
+    }
+
+    /* =================================================================
+       PANIC RELIEF OVERLAY
+    ================================================================== */
+    .panic-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .panic-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =================================================================
+       TOAST & FOOTER
+    ================================================================== */
+    .soft-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 120;
+      background: var(--charcoal);
+      color: var(--bg-cream);
+      padding: 11px 20px;
+      border-radius: var(--radius-full);
+      font-size: 0.84rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .soft-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 20px 18px 34px;
+      font-size: 0.78rem;
+      color: var(--charcoal-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <!-- Adaptive Ambient Background Blobs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- =================================================================
+         PERSISTENT HEADER
+    ================================================================== -->
+    <header class="app-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" opacity="0.4"></circle>
+              <circle cx="12" cy="12" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Haven</div>
+            <div class="brand-sub" id="header-adaptive-status">Your quiet space</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-pill" id="header-sound-btn" onclick="switchTab('sounds')" aria-label="Ambient Sound Mixer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span id="header-sound-text">Mixer</span>
+          </button>
+
+          <button class="panic-btn" onclick="openPanicMode()" aria-label="Open Panic Relief Focus Mode">
+            <span class="panic-dot"></span>
+            <span>Panic Relief</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         NAVIGATION TABS
+    ================================================================== -->
+    <nav class="tab-nav" aria-label="Haven tools">
+      <div class="container">
+        <div class="tab-scroll" role="tablist">
+          <button class="tab-btn active" role="tab" data-tab="checkin" onclick="switchTab('checkin')">Mood &amp; Check-in</button>
+          <button class="tab-btn" role="tab" data-tab="breathe" onclick="switchTab('breathe')">Breathe</button>
+          <button class="tab-btn" role="tab" data-tab="ground" onclick="switchTab('ground')">5-4-3-2-1 Grounding</button>
+          <button class="tab-btn" role="tab" data-tab="sounds" onclick="switchTab('sounds')">Sound Mixer</button>
+          <button class="tab-btn" role="tab" data-tab="affirm" onclick="switchTab('affirm')">Affirmations &amp; Release</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- =================================================================
+         MAIN CONTENT
+    ================================================================== -->
+    <main class="container">
+      <!-- Dynamic Adaptive Banner (updates based on selected mood/intensity) -->
+      <div class="mood-banner" id="adaptive-banner">
+        <div class="mood-banner-text">
+          <span class="mood-badge" id="adaptive-badge">Right Now • Gentle Mode</span>
+          <span class="mood-message" id="adaptive-message">Take a quiet second to check in with how your body feels.</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="adaptive-action-btn" onclick="switchTab('breathe')">Try Breathing →</button>
+      </div>
+
+      <!-- ---------------------------------------------------------------
+           1. DYNAMIC MOOD & INTENSITY TRACKER + TREND CHART
+      ---------------------------------------------------------------- -->
+      <section id="tab-checkin" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h1 class="card-title">How are you feeling right now?</h1>
+            <p class="card-subtitle">Select your state and intensity—Haven will adapt its pace, warmth, and suggestions to meet you there.</p>
+          </div>
+
+          <!-- Mood Selector -->
+          <div class="mood-grid" id="mood-grid">
+            <button class="mood-option" data-mood="Panicking" data-suggest="panic" onclick="selectMood('Panicking')">
+              <span class="mood-emoji">🫀</span>
+              <span class="mood-label">Panicking</span>
+            </button>
+            <button class="mood-option" data-mood="Overwhelmed" data-suggest="ground" onclick="selectMood('Overwhelmed')">
+              <span class="mood-emoji">🌊</span>
+              <span class="mood-label">Overwhelmed</span>
+            </button>
+            <button class="mood-option" data-mood="Anxious" data-suggest="breathe" onclick="selectMood('Anxious')">
+              <span class="mood-emoji">🌀</span>
+              <span class="mood-label">Anxious</span>
+            </button>
+            <button class="mood-option" data-mood="Restless" data-suggest="sounds" onclick="selectMood('Restless')">
+              <span class="mood-emoji">🍂</span>
+              <span class="mood-label">Restless</span>
+            </button>
+            <button class="mood-option" data-mood="Okay" data-suggest="affirm" onclick="selectMood('Okay')">
+              <span class="mood-emoji">🌿</span>
+              <span class="mood-label">Okay</span>
+            </button>
+          </div>
+
+          <!-- Pre / Post Intensity Sliders -->
+          <form onsubmit="saveCheckin(event)">
+            <div style="background: var(--bg-cream); border: 1px solid var(--border-soft); border-radius: 18px; padding: 20px;">
+              <div>
+                <div class="flex-between">
+                  <label for="intensity-before" style="font-size: 0.9rem; font-weight: 600;">Anxiety right now (Pre)</label>
+                  <span class="pill-badge warm" id="before-label">5 / 10</span>
+                </div>
+                <input type="range" id="intensity-before" class="warm-slider mt-2" min="1" max="10" value="5" oninput="onPreSliderChange(this.value)" />
+                <div class="flex-between" style="font-size: 0.72rem; color: var(--charcoal-muted); margin-top: 4px;">
+                  <span>Calm (1)</span>
+                  <span>Intense (10)</span>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <div class="flex-between">
+                  <label for="intensity-after" style="font-size: 0.9rem; font-weight: 600;">After taking a moment (Post)</label>
+                  <span class="pill-badge" id="after-label">3 / 10</span>
+                </div>
+                <input type="range" id="intensity-after" class="mt-2" min="1" max="10" value="3" oninput="document.getElementById('after-label').textContent = this.value + ' / 10'" />
+              </div>
+
+              <div class="mt-4">
+                <label for="checkin-note" style="display:block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">Triggers or gentle note (optional)</label>
+                <input type="text" id="checkin-note" class="text-input" maxlength="160" placeholder="e.g., loud room, lack of sleep, work deadline..." />
+              </div>
+
+              <div class="mt-4 flex-between">
+                <select id="checkin-tool" class="select-input" style="max-width: 240px;">
+                  <option value="Mood Check-in">Mood Check-in</option>
+                  <option value="Breathing Pacer">Breathing Pacer</option>
+                  <option value="5-4-3-2-1 Grounding">5-4-3-2-1 Grounding</option>
+                  <option value="Sound Mixer">Sound Mixer</option>
+                  <option value="Affirmations / Release">Affirmations / Release</option>
+                  <option value="Panic Relief Mode">Panic Relief Mode</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Save Check-in</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Interactive SVG Trend Chart -->
+          <div class="chart-box">
+            <div class="chart-header">
+              <div>
+                <h2 style="font-size: 0.95rem; font-weight: 600;">Anxiety Shift Over Time</h2>
+                <p style="font-size: 0.74rem; color: var(--charcoal-muted);" id="chart-summary">Log check-ins to visualize how your moments soften.</p>
+              </div>
+              <div class="chart-legend">
+                <span><span class="legend-dot" style="background: #C88D6E;"></span>Before</span>
+                <span><span class="legend-dot" style="background: #68856B;"></span>After</span>
+              </div>
+            </div>
+            <div id="trend-chart-container" style="width: 100%; overflow-x: auto;">
+              <svg id="trend-svg" viewBox="0 0 600 180" style="width: 100%; height: auto; min-height: 150px; display: block;"></svg>
+            </div>
+          </div>
+
+          <!-- History -->
+          <div class="mt-6">
+            <div class="flex-between">
+              <h3 style="font-size: 0.9rem; font-weight: 600;">Recent Entries</h3>
+              <button class="btn btn-secondary btn-sm" onclick="clearCheckins()">Clear log</button>
+            </div>
+            <div id="checkin-history" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           2. INTERACTIVE BREATHING PACER
+      ---------------------------------------------------------------- -->
+      <section id="tab-breathe" class="tab-panel">
+        <div class="card" style="text-align: center;">
+          <div class="card-header">
+            <p class="serif-italic" style="color: var(--charcoal-muted); font-size: 0.92rem;">Unclench your jaw. Let your shoulders settle down.</p>
+            <h1 class="card-title mt-2">Interactive Breathing Pacer</h1>
+          </div>
+
+          <div class="pattern-grid">
+            <button class="pattern-btn active" data-pattern="box" onclick="selectBreathPattern('box')">
+              <div class="pattern-name">Box Breathing</div>
+              <div class="pattern-ratio">4 in • 4 hold • 4 out • 4 hold</div>
+            </button>
+            <button class="pattern-btn" data-pattern="478" onclick="selectBreathPattern('478')">
+              <div class="pattern-name">4-7-8 Relax</div>
+              <div class="pattern-ratio">4 in • 7 hold • 8 out</div>
+            </button>
+            <button class="pattern-btn" data-pattern="resonant" onclick="selectBreathPattern('resonant')">
+              <div class="pattern-name">Resonant 5-5</div>
+              <div class="pattern-ratio">5 in • 5 out</div>
+            </button>
+          </div>
+
+          <!-- Orb + SVG Progress Ring -->
+          <div class="orb-stage">
+            <svg class="progress-ring" viewBox="0 0 244 244" aria-hidden="true">
+              <circle class="progress-ring-bg" cx="122" cy="122" r="110"></circle>
+              <circle class="progress-ring-fill" id="breath-progress-ring" cx="122" cy="122" r="110"></circle>
+            </svg>
+            <div class="breath-orb" id="breath-orb" style="transform: scale(1);">
+              <span class="breath-phase-label" id="breath-phase-text">Ready</span>
+              <span class="breath-timer-label" id="breath-timer-text">Press play</span>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button class="btn btn-primary" id="breath-toggle-btn" onclick="toggleBreathing()" style="min-width: 132px;">Play</button>
+            <button class="btn btn-secondary" onclick="resetBreathing()">Reset</button>
+          </div>
+
+          <div class="meta-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="breath-chime-toggle" checked style="accent-color: #68856B; width: 16px; height: 16px;" />
+              <span>Soft chime on phase change</span>
+            </label>
+            <span class="pill-badge" id="breath-cycle-counter">Cycles: 0</span>
+          </div>
+
+          <p id="breath-desc" class="card-subtitle mt-4" style="max-width: 480px; margin-left: auto; margin-right: auto;">
+            Equal four-second intervals help steady your heart rate and quiet anxious momentum.
+          </p>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           3. INTERACTIVE 5-4-3-2-1 GROUNDING FLOW
+      ---------------------------------------------------------------- -->
+      <section id="tab-ground" class="tab-panel">
+        <div class="card">
+          <div class="flex-between card-header">
+            <div>
+              <h1 class="card-title">5-4-3-2-1 Grounding Flow</h1>
+              <p class="card-subtitle">Type or tap what you notice around you right now.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="resetGrounding()">Start over</button>
+          </div>
+
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="grounding-progress"></div>
+          </div>
+
+          <div id="grounding-container"></div>
+
+          <div id="grounding-complete" class="hidden" style="background: var(--sage-50); border: 1px solid var(--sage-200); border-radius: 18px; padding: 22px; text-align: center; margin-top: 18px;">
+            <p class="serif-italic" style="font-size: 1.2rem; color: var(--charcoal);">You are here, right now, and you are safe.</p>
+            <p style="font-size: 0.86rem; color: var(--charcoal-soft); margin-top: 6px;">Notice how anchoring your senses gently softens the rush of thoughts.</p>
+            <button class="btn btn-primary btn-sm mt-4" onclick="logGroundingSession()">Log This Session</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           4. DYNAMIC AMBIENT SOUNDSCAPE MIXER
+      ---------------------------------------------------------------- -->
+      <section id="tab-sounds" class="tab-panel">
+        <div class="card">
+          <div class="flex-between card-header">
+            <div>
+              <h1 class="card-title">Ambient Soundscape Mixer</h1>
+              <p class="card-subtitle">Blend synthesized textures directly in your browser. Works 100% offline.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="master-mute-btn" onclick="toggleMasterMute()">Master Mute</button>
+          </div>
+
+          <!-- Animated Audio Visualizer Bars -->
+          <div class="visualizer-box" id="sound-visualizer" aria-hidden="true"></div>
+
+          <div class="mixer-grid">
+            <div class="mixer-channel" id="channel-rain">
+              <div class="channel-head">
+                <div>
+                  <div class="channel-name">Gentle Rain</div>
+                  <div class="channel-desc">Soft filtered pink noise</div>
+                </div>
+                <span class="pill-badge" id="vol-label-rain">0%</span>
+              </div>
+              <input type="range" id="vol-rain" min="0" max="100" value="0" oninput="setChannelVolume('rain', this.value)" />
+            </div>
+
+            <div class="mixer-channel" id="channel-wind">
+              <div class="channel-head">
+                <div>
+                  <div class="channel-name">Warm Wind</div>
+                  <div class="channel-desc">Slow drifting breeze</div>
+                </div>
+                <span class="pill-badge" id="vol-label-wind">0%</span>
+              </div>
+              <input type="range" id="vol-wind" min="0" max="100" value="0" oninput="setChannelVolume('wind', this.value)" />
+            </div>
+
+            <div class="mixer-channel" id="channel-ocean">
+              <div class="channel-head">
+                <div>
+                  <div class="channel-name">Soft Ocean Waves</div>
+                  <div class="channel-desc">Rhythmic tide swell</div>
+                </div>
+                <span class="pill-badge" id="vol-label-ocean">0%</span>
+              </div>
+              <input type="range" id="vol-ocean" min="0" max="100" value="0" oninput="setChannelVolume('ocean', this.value)" />
+            </div>
+
+            <div class="mixer-channel" id="channel-brown">
+              <div class="channel-head">
+                <div>
+                  <div class="channel-name">Deep Brown Noise</div>
+                  <div class="channel-desc">Warm grounding rumble</div>
+                </div>
+                <span class="pill-badge" id="vol-label-brown">0%</span>
+              </div>
+              <input type="range" id="vol-brown" min="0" max="100" value="0" oninput="setChannelVolume('brown', this.value)" />
+            </div>
+          </div>
+
+          <div class="controls-row mt-6">
+            <button class="btn btn-secondary btn-sm" onclick="applySoundPreset('rainy')">Preset: Quiet Rain</button>
+            <button class="btn btn-secondary btn-sm" onclick="applySoundPreset('coast')">Preset: Calm Coast</button>
+            <button class="btn btn-secondary btn-sm" onclick="applySoundPreset('silence')">Silence All</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           5. PERSONAL AFFIRMATION DECK & WORRY RELEASE
+      ---------------------------------------------------------------- -->
+      <section id="tab-affirm" class="tab-panel">
+        <!-- Swipeable Affirmation Card Deck -->
+        <div class="card">
+          <div class="flex-between card-header">
+            <div>
+              <h1 class="card-title">Personal Affirmation Deck</h1>
+              <p class="card-subtitle">Swipe left/right, tap next, or favorite the reminders that ground you most.</p>
+            </div>
+            <label class="toggle-label" style="font-size: 0.8rem; color: var(--charcoal-soft);">
+              <input type="checkbox" id="fav-only-toggle" onchange="renderAffirmationCard()" style="accent-color: #B57656;" />
+              <span>Favorites only</span>
+            </label>
+          </div>
+
+          <div class="affirmation-card" id="affirmation-card">
+            <button class="fav-btn" id="fav-toggle-btn" onclick="toggleFavoriteAffirmation(event)" aria-label="Favorite this affirmation">♡</button>
+            <p class="affirmation-text" id="affirmation-text">This feeling is temporary and will pass.</p>
+            <span style="font-size: 0.74rem; color: var(--charcoal-muted); margin-top: 20px;" id="affirmation-counter">1 / 8</span>
+          </div>
+
+          <div class="controls-row mt-4">
+            <button class="btn btn-secondary" onclick="prevAffirmation()">← Previous</button>
+            <button class="btn btn-primary" onclick="shuffleAffirmation()">Shuffle</button>
+            <button class="btn btn-secondary" onclick="nextAffirmation()">Next →</button>
+          </div>
+
+          <!-- Add custom affirmation -->
+          <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-soft);">
+            <h2 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Add your own reminder</h2>
+            <form onsubmit="addCustomAffirmation(event)" style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="custom-affirm-input" class="text-input" style="flex: 1; min-width: 200px;" maxlength="160" placeholder="e.g., I have gotten through hard moments before..." />
+              <button type="submit" class="btn btn-warm">Save</button>
+            </form>
+            <div id="custom-affirm-list" class="custom-list"></div>
+          </div>
+        </div>
+
+        <!-- Release a Worry Scratchpad -->
+        <div class="card mt-6">
+          <div class="card-header">
+            <h2 class="card-title">Release a Worry</h2>
+            <p class="card-subtitle">Write down a racing thought. Nothing is saved—when you're ready, let it dissolve away.</p>
+          </div>
+
+          <div class="worry-stage">
+            <textarea id="worry-textarea" class="textarea" placeholder="Pour out whatever is weighing on you right now..."></textarea>
+            <div id="worry-ghost" class="worry-ghost" aria-hidden="true"></div>
+          </div>
+
+          <div class="flex-between mt-3">
+            <p class="serif-italic" id="worry-feedback" style="font-size: 0.9rem; color: var(--sage-600); opacity: 0; transition: opacity 0.6s ease;">
+              Released. You don't have to carry that right now.
+            </p>
+            <button class="btn btn-primary" onclick="releaseWorry()">Let Go</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      All check-ins, affirmations, and preferences stay completely private on this device.
+    </footer>
+  </div>
+
+  <!-- =================================================================
+       PANIC RELIEF EMERGENCY FOCUS MODE OVERLAY
+  ================================================================== -->
+  <div class="panic-overlay" id="panic-overlay" role="dialog" aria-modal="true" aria-label="Panic Relief Focus Mode">
+    <div class="container flex-between" style="max-width: 600px;">
+      <span style="font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--charcoal-muted); font-weight: 600;">Panic Relief Mode</span>
+      <button class="btn btn-secondary btn-sm" onclick="closePanicMode()">Close</button>
+    </div>
+
+    <div style="text-align: center; max-width: 440px; width: 100%; margin: auto 0;">
+      <p style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--charcoal); line-height: 1.25;">You are safe right now.</p>
+      <p style="font-size: 0.92rem; color: var(--charcoal-soft); margin-top: 8px;">Just follow the circle. Nothing else is asked of you.</p>
+
+      <div class="orb-stage" style="height: 240px; margin: 22px 0;">
+        <div class="breath-orb" id="panic-orb" style="width: 146px; height: 146px; transform: scale(1);">
+          <span class="breath-phase-label" id="panic-phase">Breathe in</span>
+          <span class="breath-timer-label" id="panic-timer">4</span>
+        </div>
+      </div>
+
+      <p class="serif-italic" id="panic-phrase" style="font-size: 1.12rem; color: var(--charcoal-soft); min-height: 56px; transition: opacity 0.6s ease;">
+        "This wave will crest and pass. My body is safe."
+      </p>
+    </div>
+
+    <div class="controls-row" style="width: 100%; max-width: 440px;">
+      <button class="btn btn-secondary btn-sm" onclick="quickPanicAudio()">Toggle Soft Rain</button>
+      <button class="btn btn-primary btn-sm" onclick="nextPanicPhrase()">Another Reminder</button>
+    </div>
+  </div>
+
+  <!-- Soft Inline Toast -->
+  <div class="soft-toast" id="soft-toast" role="status" aria-live="polite"></div>
+
+  <!-- =================================================================
+       APPLICATION SCRIPT (OFFLINE, SELF-CONTAINED)
+  ================================================================== -->
+  <script>
+    /* ---------------------------------------------------------------
+       UTILITIES & SAFE LOCAL STORAGE
+    ---------------------------------------------------------------- */
+    const storage = {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('soft-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    /* ---------------------------------------------------------------
+       NAVIGATION
+    ---------------------------------------------------------------- */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const panel = document.getElementById(`tab-${tabId}`);
+      if (panel) panel.classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      if (tabId === 'checkin') {
+        renderTrendChart();
+      }
+    }
+
+    /* ---------------------------------------------------------------
+       1. ADAPTIVE MOOD & INTENSITY TRACKER + SVG TREND CHART
+    ---------------------------------------------------------------- */
+    let currentMood = 'Okay';
+    let currentIntensity = 5;
+    let checkins = storage.get('haven_v2_checkins', []);
+
+    const moodConfig = {
+      Panicking: {
+        badge: 'High Support • Grounding First',
+        msg: 'You are safe. Let’s slow everything down together right now.',
+        actionLabel: 'Open Panic Relief →',
+        action: () => openPanicMode(),
+        status: 'Deep calm mode',
+        blob1: 'rgba(226, 190, 170, 0.5)',
+        blob2: 'rgba(200, 214, 201, 0.35)',
+        speed: '28s'
+      },
+      Overwhelmed: {
+        badge: 'Gentle Reset • One Step',
+        msg: 'When everything feels loud, anchoring your senses helps bring quiet.',
+        actionLabel: 'Try 5-4-3-2-1 →',
+        action: () => switchTab('ground'),
+        status: 'Grounding mode',
+        blob1: 'rgba(226, 190, 170, 0.42)',
+        blob2: 'rgba(181, 200, 183, 0.38)',
+        speed: '24s'
+      },
+      Anxious: {
+        badge: 'Steady Pace • Exhale Longer',
+        msg: 'Slow rhythmic breathing sends a quiet safety signal to your body.',
+        actionLabel: 'Open Breathing →',
+        action: () => switchTab('breathe'),
+        status: 'Steady breathing',
+        blob1: 'rgba(200, 214, 201, 0.45)',
+        blob2: 'rgba(242, 224, 213, 0.38)',
+        speed: '20s'
+      },
+      Restless: {
+        badge: 'Soothing Sound • Unwind',
+        msg: 'A soft ambient texture can give a busy mind somewhere calm to rest.',
+        actionLabel: 'Open Sound Mixer →',
+        action: () => switchTab('sounds'),
+        status: 'Ambient unwind',
+        blob1: 'rgba(181, 200, 183, 0.4)',
+        blob2: 'rgba(220, 229, 220, 0.45)',
+        speed: '18s'
+      },
+      Okay: {
+        badge: 'Quiet Maintenance',
+        msg: 'Taking a small moment while you feel steady builds calm for later.',
+        actionLabel: 'Read Affirmations →',
+        action: () => switchTab('affirm'),
+        status: 'Your quiet space',
+        blob1: 'rgba(200, 214, 201, 0.42)',
+        blob2: 'rgba(242, 224, 213, 0.32)',
+        speed: '20s'
+      }
+    };
+
+    function selectMood(mood) {
+      currentMood = mood;
+      document.querySelectorAll('.mood-option').forEach(btn => {
+        const isSel = btn.dataset.mood === mood;
+        btn.classList.toggle('selected', isSel);
+        btn.classList.toggle('high-alert', isSel && (mood === 'Panicking' || mood === 'Overwhelmed'));
+      });
+      applyAdaptiveUI();
+    }
+
+    function onPreSliderChange(val) {
+      currentIntensity = parseInt(val, 10);
+      document.getElementById('before-label').textContent = `${val} / 10`;
+      // Auto-adapt mood warmth slightly based on intensity
+      if (currentIntensity >= 8 && currentMood !== 'Panicking') {
+        applyAdaptiveUI(true);
+      } else {
+        applyAdaptiveUI(false);
+      }
+    }
+
+    function applyAdaptiveUI(forceWarm = false) {
+      const cfg = moodConfig[currentMood] || moodConfig.Okay;
+      const root = document.documentElement;
+      root.style.setProperty('--ambient-blob-1', forceWarm ? 'rgba(226, 190, 170, 0.52)' : cfg.blob1);
+      root.style.setProperty('--ambient-blob-2', cfg.blob2);
+      root.style.setProperty('--ambient-speed', currentIntensity >= 7 ? '28s' : cfg.speed);
+
+      document.getElementById('header-adaptive-status').textContent = cfg.status;
+      document.getElementById('adaptive-badge').textContent = cfg.badge;
+      document.getElementById('adaptive-message').textContent = cfg.msg;
+
+      const btn = document.getElementById('adaptive-action-btn');
+      btn.textContent = cfg.actionLabel;
+      btn.onclick = cfg.action;
+    }
+
+    function saveCheckin(e) {
+      e.preventDefault();
+      const before = parseInt(document.getElementById('intensity-before').value, 10);
+      const after = parseInt(document.getElementById('intensity-after').value, 10);
+      const note = document.getElementById('checkin-note').value.trim();
+      const tool = document.getElementById('checkin-tool').value;
+
+      checkins.unshift({
+        id: Date.now(),
+        ts: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        mood: currentMood,
+        before,
+        after,
+        note,
+        tool
+      });
+
+      if (checkins.length > 50) checkins = checkins.slice(0, 50);
+      storage.set('haven_v2_checkins', checkins);
+      document.getElementById('checkin-note').value = '';
+      renderCheckins();
+      renderTrendChart();
+      showToast('Check-in saved privately.');
+    }
+
+    function clearCheckins() {
+      checkins = [];
+      storage.set('haven_v2_checkins', []);
+      renderCheckins();
+      renderTrendChart();
+      showToast('Check-in log cleared.');
+    }
+
+    function renderCheckins() {
+      const el = document.getElementById('checkin-history');
+      if (checkins.length === 0) {
+        el.innerHTML = `<p style="font-size: 0.85rem; color: var(--charcoal-muted); font-style: italic;">No entries yet. Your saved check-ins will appear here.</p>`;
+        return;
+      }
+
+      el.innerHTML = checkins.slice(0, 8).map(item => {
+        const diff = item.before - item.after;
+        const badge = diff > 0 ? `-${diff} calmer` : (diff === 0 ? 'Steady' : `+${Math.abs(diff)}`);
+        return `
+          <div class="history-item">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">${escapeHtml(item.mood)} <span style="font-weight: 400; color: var(--charcoal-muted);">• ${escapeHtml(item.tool)}</span></div>
+              <div style="font-size: 0.74rem; color: var(--charcoal-muted); margin-top: 2px;">${escapeHtml(item.ts)}</div>
+              ${item.note ? `<div style="font-size: 0.82rem; color: var(--charcoal-soft); margin-top: 5px;">"${escapeHtml(item.note)}"</div>` : ''}
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size: 0.78rem; color: var(--charcoal-soft);">${item.before} → ${item.after}</span>
+              <span class="pill-badge ${diff < 0 ? 'warm' : ''}">${badge}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTrendChart() {
+      const svg = document.getElementById('trend-svg');
+      const summary = document.getElementById('chart-summary');
+      const recent = checkins.slice(0, 10).reverse();
+
+      if (recent.length < 2) {
+        summary.textContent = 'Log at least 2 check-ins to see your anxiety trend line.';
+        svg.innerHTML = `
+          <line x1="36" y1="30" x2="570" y2="30" stroke="#E5E0D5" stroke-dasharray="4 4"/>
+          <line x1="36" y1="90" x2="570" y2="90" stroke="#E5E0D5" stroke-dasharray="4 4"/>
+          <line x1="36" y1="150" x2="570" y2="150" stroke="#E5E0D5" stroke-dasharray="4 4"/>
+          <text x="300" y="96" text-anchor="middle" fill="#8A908B" font-size="13">Your gentle progress curve will appear here</text>
+        `;
+        return;
+      }
+
+      const avgDrop = (recent.reduce((sum, r) => sum + (r.before - r.after), 0) / recent.length).toFixed(1);
+      summary.textContent = avgDrop > 0
+        ? `Average shift across last ${recent.length} entries: -${avgDrop} points calmer.`
+        : `Showing your last ${recent.length} check-ins.`;
+
+      const w = 600, h = 180, padL = 36, padR = 24, padT = 20, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const xStep = plotW / (recent.length - 1);
+      const yPos = v => padT + plotH - ((v - 1) / 9) * plotH;
+
+      let beforePts = '';
+      let afterPts = '';
+      let dots = '';
+
+      recent.forEach((r, i) => {
+        const x = padL + i * xStep;
+        const yb = yPos(r.before);
+        const ya = yPos(r.after);
+        beforePts += `${x},${yb} `;
+        afterPts += `${x},${ya} `;
+        dots += `<circle cx="${x}" cy="${yb}" r="4.5" fill="#C88D6E" stroke="#F8F6F1" stroke-width="2"><title>Before: ${r.before} (${r.ts})</title></circle>`;
+        dots += `<circle cx="${x}" cy="${ya}" r="4.5" fill="#68856B" stroke="#F8F6F1" stroke-width="2"><title>After: ${r.after} (${r.ts})</title></circle>`;
+      });
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${yPos(10)}" x2="${w - padR}" y2="${yPos(10)}" stroke="#E5E0D5" stroke-dasharray="4 4"/>
+        <line x1="${padL}" y1="${yPos(5)}" x2="${w - padR}" y2="${yPos(5)}" stroke="#E5E0D5" stroke-dasharray="4 4"/>
+        <line x1="${padL}" y1="${yPos(1)}" x2="${w - padR}" y2="${yPos(1)}" stroke="#E5E0D5" stroke-dasharray="4 4"/>
+        <text x="12" y="${yPos(10) + 4}" fill="#8A908B" font-size="11">10</text>
+        <text x="18" y="${yPos(5) + 4}" fill="#8A908B" font-size="11">5</text>
+        <text x="18" y="${yPos(1) + 4}" fill="#8A908B" font-size="11">1</text>
+        <polyline fill="none" stroke="#C88D6E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${beforePts.trim()}" opacity="0.85"/>
+        <polyline fill="none" stroke="#68856B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${afterPts.trim()}" />
+        ${dots}
+      `;
+    }
+
+    /* ---------------------------------------------------------------
+       2. INTERACTIVE BREATHING PACER
+    ---------------------------------------------------------------- */
+    const breathPatterns = {
+      box: {
+        desc: 'Equal four-second intervals help steady your heart rate and quiet anxious momentum.',
+        phases: [
+          { label: 'Inhale', duration: 4, scale: 1.48, freq: 396 },
+          { label: 'Hold', duration: 4, scale: 1.48, freq: 440 },
+          { label: 'Exhale', duration: 4, scale: 1.0, freq: 330 },
+          { label: 'Hold', duration: 4, scale: 1.0, freq: 293 }
+        ]
+      },
+      '478': {
+        desc: 'A longer exhale gently engages your parasympathetic nervous system to promote deep calm.',
+        phases: [
+          { label: 'Inhale', duration: 4, scale: 1.48, freq: 396 },
+          { label: 'Hold', duration: 7, scale: 1.48, freq: 440 },
+          { label: 'Exhale', duration: 8, scale: 1.0, freq: 330 }
+        ]
+      },
+      resonant: {
+        desc: 'Steady five-second breathing harmonizes heart rate variability for smooth relaxation.',
+        phases: [
+          { label: 'Inhale', duration: 5, scale: 1.48, freq: 396 },
+          { label: 'Exhale', duration: 5, scale: 1.0, freq: 330 }
+        ]
+      }
+    };
+
+    const ringEl = document.getElementById('breath-progress-ring');
+    const ringCircumference = 2 * Math.PI * 110;
+    ringEl.style.strokeDasharray = `${ringCircumference}`;
+    ringEl.style.strokeDashoffset = `${ringCircumference}`;
+
+    let breathPatternKey = 'box';
+    let isBreathing = false;
+    let breathPhaseIdx = 0;
+    let breathCycles = 0;
+    let breathRaf = null;
+    let phaseStartTime = 0;
+
+    function playChime(freq = 396) {
+      if (!document.getElementById('breath-chime-toggle').checked) return;
+      try {
+        ensureAudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.25);
+      } catch {}
+    }
+
+    function selectBreathPattern(key) {
+      breathPatternKey = key;
+      document.querySelectorAll('.pattern-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pattern === key);
+      });
+      document.getElementById('breath-desc').textContent = breathPatterns[key].desc;
+      resetBreathing();
+    }
+
+    function toggleBreathing() {
+      const btn = document.getElementById('breath-toggle-btn');
+      if (isBreathing) {
+        isBreathing = false;
+        cancelAnimationFrame(breathRaf);
+        btn.textContent = 'Resume';
+        document.getElementById('breath-timer-text').textContent = 'Paused';
+      } else {
+        isBreathing = true;
+        btn.textContent = 'Pause';
+        startBreathPhase();
+      }
+    }
+
+    function startBreathPhase() {
+      if (!isBreathing) return;
+      const pattern = breathPatterns[breathPatternKey];
+      const phase = pattern.phases[breathPhaseIdx];
+      const orb = document.getElementById('breath-orb');
+      document.getElementById('breath-phase-text').textContent = phase.label;
+      orb.style.transitionDuration = `${phase.duration}s`;
+      orb.style.transform = `scale(${phase.scale})`;
+      playChime(phase.freq);
+
+      phaseStartTime = performance.now();
+      const durationMs = phase.duration * 1000;
+
+      function tick(now) {
+        if (!isBreathing) return;
+        const elapsed = now - phaseStartTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+        const remaining = Math.ceil((durationMs - elapsed) / 1000);
+        document.getElementById('breath-timer-text').textContent = `${Math.max(remaining, 1)}s`;
+        ringEl.style.strokeDashoffset = `${ringCircumference * (1 - progress)}`;
+
+        if (progress < 1) {
+          breathRaf = requestAnimationFrame(tick);
+        } else {
+          breathPhaseIdx += 1;
+          if (breathPhaseIdx >= pattern.phases.length) {
+            breathPhaseIdx = 0;
+            breathCycles += 1;
+            document.getElementById('breath-cycle-counter').textContent = `Cycles: ${breathCycles}`;
+          }
+          startBreathPhase();
+        }
+      }
+      breathRaf = requestAnimationFrame(tick);
+    }
+
+    function resetBreathing() {
+      isBreathing = false;
+      cancelAnimationFrame(breathRaf);
+      breathPhaseIdx = 0;
+      breathCycles = 0;
+      document.getElementById('breath-toggle-btn').textContent = 'Play';
+      document.getElementById('breath-phase-text').textContent = 'Ready';
+      document.getElementById('breath-timer-text').textContent = 'Press play';
+      document.getElementById('breath-cycle-counter').textContent = 'Cycles: 0';
+      ringEl.style.strokeDashoffset = `${ringCircumference}`;
+      const orb = document.getElementById('breath-orb');
+      orb.style.transitionDuration = '0.6s';
+      orb.style.transform = 'scale(1)';
+    }
+
+    /* ---------------------------------------------------------------
+       3. INTERACTIVE 5-4-3-2-1 GROUNDING FLOW
+    ---------------------------------------------------------------- */
+    const groundingDef = [
+      { count: 5, sense: 'See', prompt: 'Look around and notice 5 things you can see.' },
+      { count: 4, sense: 'Touch', prompt: 'Notice 4 things you can physically feel or touch.' },
+      { count: 3, sense: 'Hear', prompt: 'Listen softly for 3 sounds near or far.' },
+      { count: 2, sense: 'Smell', prompt: 'Notice 2 subtle scents in the air around you.' },
+      { count: 1, sense: 'Taste', prompt: 'Notice 1 taste or take a gentle sip of water.' }
+    ];
+
+    let groundingState = groundingDef.map(s => Array.from({ length: s.count }, () => ({ text: '', checked: false })));
+
+    function renderGrounding() {
+      const container = document.getElementById('grounding-container');
+      let total = 0, done = 0;
+
+      container.innerHTML = groundingDef.map((step, sIdx) => {
+        const items = groundingState[sIdx];
+        const stepDoneCount = items.filter(i => i.checked).length;
+        total += step.count;
+        done += stepDoneCount;
+
+        const slotsHtml = items.map((item, iIdx) => `
+          <div class="ground-slot ${item.checked ? 'checked' : ''}">
+            <button type="button" class="slot-check" onclick="toggleGroundSlot(${sIdx}, ${iIdx})" aria-label="Mark item ${iIdx + 1}">
+              ${item.checked ? '✓' : ''}
+            </button>
+            <input type="text" class="slot-input" placeholder="Item ${iIdx + 1} (optional)" value="${escapeHtml(item.text)}"
+              oninput="updateGroundText(${sIdx}, ${iIdx}, this.value)" />
+          </div>
+        `).join('');
+
+        return `
+          <div class="ground-step ${stepDoneCount === step.count ? 'done' : ''}">
+            <div class="ground-step-head">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="pill-badge">${step.count}</span>
+                  <strong style="font-size: 0.96rem;">${step.sense}</strong>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--charcoal-soft); margin-top: 4px;">${step.prompt}</p>
+              </div>
+              <span style="font-size: 0.76rem; color: var(--charcoal-muted);">${stepDoneCount}/${step.count}</span>
+            </div>
+            <div class="ground-slots">${slotsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('grounding-progress').style.width = `${Math.round((done / total) * 100)}%`;
+      document.getElementById('grounding-complete').classList.toggle('hidden', done < total);
+    }
+
+    function toggleGroundSlot(sIdx, iIdx) {
+      groundingState[sIdx][iIdx].checked = !groundingState[sIdx][iIdx].checked;
+      renderGrounding();
+    }
+
+    function updateGroundText(sIdx, iIdx, val) {
+      groundingState[sIdx][iIdx].text = val;
+      if (val.trim().length > 0 && !groundingState[sIdx][iIdx].checked) {
+        groundingState[sIdx][iIdx].checked = true;
+        renderGrounding();
+      }
+    }
+
+    function resetGrounding() {
+      groundingState = groundingDef.map(s => Array.from({ length: s.count }, () => ({ text: '', checked: false })));
+      renderGrounding();
+    }
+
+    function logGroundingSession() {
+      checkins.unshift({
+        id: Date.now(),
+        ts: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        mood: currentMood,
+        before: currentIntensity,
+        after: Math.max(1, currentIntensity - 2),
+        note: 'Completed 5-4-3-2-1 grounding flow.',
+        tool: '5-4-3-2-1 Grounding'
+      });
+      storage.set('haven_v2_checkins', checkins);
+      renderCheckins();
+      renderTrendChart();
+      showToast('Grounding session logged privately.');
+    }
+
+    /* ---------------------------------------------------------------
+       4. DYNAMIC WEB AUDIO API SOUNDSCAPE MIXER & VISUALIZER
+    ---------------------------------------------------------------- */
+    let audioCtx = null;
+    let masterGain = null;
+    let isMuted = false;
+    const channels = { rain: null, wind: null, ocean: null, brown: null };
+    const channelVols = { rain: 0, wind: 0, ocean: 0, brown: 0 };
+
+    // Build visualizer bars
+    const visContainer = document.getElementById('sound-visualizer');
+    const visBars = [];
+    for (let i = 0; i < 20; i++) {
+      const b = document.createElement('div');
+      b.className = 'vis-bar';
+      visContainer.appendChild(b);
+      visBars.push(b);
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function createNoiseBuffer(kind) {
+      const len = audioCtx.sampleRate * 3;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      if (kind === 'brown') {
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          data[i] = (last + 0.02 * w) / 1.02;
+          last = data[i];
+          data[i] *= 2.8;
+        }
+      } else {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.075;
+          b6 = w * 0.115926;
+        }
+      }
+      return buf;
+    }
+
+    function ensureChannel(name) {
+      if (channels[name]) return channels[name];
+      ensureAudioCtx();
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer(name === 'brown' ? 'brown' : 'pink');
+      src.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      if (name === 'rain') filter.frequency.value = 1500;
+      if (name === 'wind') filter.frequency.value = 520;
+      if (name === 'ocean') filter.frequency.value = 680;
+      if (name === 'brown') filter.frequency.value = 320;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0;
+
+      if (name === 'ocean' || name === 'wind') {
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.frequency.value = name === 'ocean' ? 0.11 : 0.07;
+        lfoGain.gain.value = name === 'ocean' ? 0.12 : 180;
+        lfo.connect(lfoGain);
+        if (name === 'ocean') lfoGain.connect(gain.gain);
+        else lfoGain.connect(filter.frequency);
+        lfo.start();
+      }
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      src.start();
+
+      channels[name] = gain;
+      return gain;
+    }
+
+    function setChannelVolume(name, val) {
+      const v = parseInt(val, 10);
+      channelVols[name] = v;
+      document.getElementById(`vol-label-${name}`).textContent = `${v}%`;
+      document.getElementById(`channel-${name}`).classList.toggle('active', v > 0);
+
+      if (v > 0 || channels[name]) {
+        const gainNode = ensureChannel(name);
+        gainNode.gain.setTargetAtTime((v / 100) * 0.55, audioCtx.currentTime, 0.12);
+      }
+      updateHeaderSoundBadge();
+    }
+
+    function toggleMasterMute() {
+      isMuted = !isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : 1, audioCtx.currentTime, 0.1);
+      }
+      document.getElementById('master-mute-btn').textContent = isMuted ? 'Unmute All' : 'Master Mute';
+      updateHeaderSoundBadge();
+    }
+
+    function applySoundPreset(preset) {
+      const presets = {
+        rainy: { rain: 55, wind: 20, ocean: 0, brown: 15 },
+        coast: { rain: 0, wind: 25, ocean: 60, brown: 10 },
+        silence: { rain: 0, wind: 0, ocean: 0, brown: 0 }
+      };
+      const target = presets[preset];
+      Object.keys(target).forEach(k => {
+        document.getElementById(`vol-${k}`).value = target[k];
+        setChannelVolume(k, target[k]);
+      });
+    }
+
+    function updateHeaderSoundBadge() {
+      const activeTotal = Object.values(channelVols).reduce((a, b) => a + b, 0);
+      const pill = document.getElementById('header-sound-btn');
+      const txt = document.getElementById('header-sound-text');
+      const playing = activeTotal > 0 && !isMuted;
+      pill.classList.toggle('playing', playing);
+      txt.textContent = playing ? 'Playing' : 'Mixer';
+    }
+
+    // Gentle visualizer loop
+    setInterval(() => {
+      const energy = isMuted ? 0 : Math.min(1, Object.values(channelVols).reduce((a, b) => a + b, 0) / 140);
+      visBars.forEach((bar, i) => {
+        if (energy <= 0.02) {
+          bar.style.height = '6px';
+          bar.style.backgroundColor = '#C8D6C9';
+        } else {
+          const wave = Math.sin(Date.now() * 0.004 + i * 0.6) * 0.5 + 0.5;
+          const h = 8 + (wave * 32 + Math.random() * 10) * energy;
+          bar.style.height = `${Math.min(44, h)}px`;
+          bar.style.backgroundColor = '#84A087';
+        }
+      });
+    }, 150);
+
+    /* ---------------------------------------------------------------
+       5. PERSONAL AFFIRMATION DECK (SWIPE + FAVORITES) & WORRY RELEASE
+    ---------------------------------------------------------------- */
+    const defaultAffirmations = [
+      'This feeling is temporary and will pass.',
+      'My body is trying to protect me. I am safe right now.',
+      'Anxiety is uncomfortable, not dangerous.',
+      'I don’t have to solve everything in this exact minute.',
+      'I have survived every difficult moment before this one.',
+      'One slow exhale at a time is more than enough.',
+      'My heart is just beating fast from adrenaline. It will slow down.',
+      'I am allowed to rest and take up quiet space.'
+    ];
+
+    let customAffirmations = storage.get('haven_v2_custom_affirm', []);
+    let favAffirmations = storage.get('haven_v2_fav_affirm', []);
+    let affirmIdx = 0;
+
+    function getDeck() {
+      const all = [...customAffirmations, ...defaultAffirmations];
+      if (document.getElementById('fav-only-toggle').checked) {
+        const favs = all.filter(t => favAffirmations.includes(t));
+        return favs.length ? favs : ['No favorites yet. Tap the heart on any card to save it here.'];
+      }
+      return all;
+    }
+
+    function renderAffirmationCard() {
+      const deck = getDeck();
+      if (affirmIdx >= deck.length) affirmIdx = 0;
+      const text = deck[affirmIdx];
+      const textEl = document.getElementById('affirmation-text');
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = text;
+        textEl.style.opacity = '1';
+      }, 150);
+      document.getElementById('affirmation-counter').textContent = `${affirmIdx + 1} / ${deck.length}`;
+      const isFav = favAffirmations.includes(text);
+      const favBtn = document.getElementById('fav-toggle-btn');
+      favBtn.textContent = isFav ? '♥' : '♡';
+      favBtn.classList.toggle('is-fav', isFav);
+    }
+
+    function nextAffirmation() {
+      const deck = getDeck();
+      affirmIdx = (affirmIdx + 1) % deck.length;
+      renderAffirmationCard();
+    }
+
+    function prevAffirmation() {
+      const deck = getDeck();
+      affirmIdx = (affirmIdx - 1 + deck.length) % deck.length;
+      renderAffirmationCard();
+    }
+
+    function shuffleAffirmation() {
+      const deck = getDeck();
+      if (deck.length <= 1) return;
+      let next;
+      do { next = Math.floor(Math.random() * deck.length); } while (next === affirmIdx);
+      affirmIdx = next;
+      renderAffirmationCard();
+    }
+
+    function toggleFavoriteAffirmation(e) {
+      e.stopPropagation();
+      const text = getDeck()[affirmIdx];
+      if (text.startsWith('No favorites yet')) return;
+      const idx = favAffirmations.indexOf(text);
+      if (idx > -1) favAffirmations.splice(idx, 1);
+      else favAffirmations.push(text);
+      storage.set('haven_v2_fav_affirm', favAffirmations);
+      renderAffirmationCard();
+    }
+
+    function addCustomAffirmation(e) {
+      e.preventDefault();
+      const input = document.getElementById('custom-affirm-input');
+      const val = input.value.trim();
+      if (!val) return;
+      customAffirmations.unshift(val);
+      storage.set('haven_v2_custom_affirm', customAffirmations);
+      input.value = '';
+      affirmIdx = 0;
+      renderAffirmationCard();
+      renderCustomAffirmList();
+      showToast('Personal affirmation saved.');
+    }
+
+    function removeCustomAffirmation(idx) {
+      customAffirmations.splice(idx, 1);
+      storage.set('haven_v2_custom_affirm', customAffirmations);
+      affirmIdx = 0;
+      renderAffirmationCard();
+      renderCustomAffirmList();
+    }
+
+    function renderCustomAffirmList() {
+      const el = document.getElementById('custom-affirm-list');
+      el.innerHTML = customAffirmations.map((t, i) => `
+        <div class="custom-item">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">"${escapeHtml(t)}"</span>
+          <button type="button" onclick="removeCustomAffirmation(${i})" style="font-size:0.74rem; color:var(--terracotta-500); flex-shrink:0;">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    // Touch swipe support on affirmation card
+    let swipeStartX = 0;
+    const affirmCardEl = document.getElementById('affirmation-card');
+    affirmCardEl.addEventListener('touchstart', e => {
+      swipeStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    affirmCardEl.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - swipeStartX;
+      if (dx < -45) nextAffirmation();
+      else if (dx > 45) prevAffirmation();
+    }, { passive: true });
+
+    // Worry Release dissolve animation
+    function releaseWorry() {
+      const textarea = document.getElementById('worry-textarea');
+      const ghost = document.getElementById('worry-ghost');
+      const feedback = document.getElementById('worry-feedback');
+      const text = textarea.value.trim();
+      if (!text) {
+        showToast('Write a thought first whenever you feel ready.');
+        return;
+      }
+      ghost.textContent = text;
+      textarea.value = '';
+      ghost.classList.remove('dissolving');
+      void ghost.offsetWidth; // trigger reflow
+      ghost.classList.add('dissolving');
+      feedback.style.opacity = '1';
+      setTimeout(() => { feedback.style.opacity = '0'; }, 4200);
+    }
+
+    /* ---------------------------------------------------------------
+       PANIC RELIEF EMERGENCY FOCUS MODE
+    ---------------------------------------------------------------- */
+    let panicRunning = false;
+    let panicTimer = null;
+    let panicInterval = null;
+    let panicStep = 0;
+
+    function openPanicMode() {
+      document.getElementById('panic-overlay').classList.add('open');
+      panicRunning = true;
+      panicStep = 0;
+      runPanicBreath();
+    }
+
+    function closePanicMode() {
+      document.getElementById('panic-overlay').classList.remove('open');
+      panicRunning = false;
+      clearTimeout(panicTimer);
+      clearInterval(panicInterval);
+    }
+
+    function runPanicBreath() {
+      if (!panicRunning) return;
+      const isIn = panicStep % 2 === 0;
+      const dur = isIn ? 4 : 6;
+      const orb = document.getElementById('panic-orb');
+      document.getElementById('panic-phase').textContent = isIn ? 'Breathe in' : 'Breathe out';
+      orb.style.transitionDuration = `${dur}s`;
+      orb.style.transform = isIn ? 'scale(1.45)' : 'scale(1.0)';
+
+      let left = dur;
+      document.getElementById('panic-timer').textContent = left;
+      clearInterval(panicInterval);
+      panicInterval = setInterval(() => {
+        left -= 1;
+        if (left > 0) document.getElementById('panic-timer').textContent = left;
+      }, 1000);
+
+      panicTimer = setTimeout(() => {
+        panicStep += 1;
+        runPanicBreath();
+      }, dur * 1000);
+    }
+
+    function quickPanicAudio() {
+      const target = channelVols.rain > 0 ? 0 : 45;
+      document.getElementById('vol-rain').value = target;
+      setChannelVolume('rain', target);
+    }
+
+    function nextPanicPhrase() {
+      const deck = [...customAffirmations, ...defaultAffirmations];
+      const el = document.getElementById('panic-phrase');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = `"${deck[Math.floor(Math.random() * deck.length)]}"`;
+        el.style.opacity = '1';
+      }, 280);
+    }
+
+    /* ---------------------------------------------------------------
+       INITIALIZATION
+    ---------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      selectMood('Okay');
+      renderCheckins();
+      renderTrendChart();
+      renderGrounding();
+      renderAffirmationCard();
+      renderCustomAffirmList();
+    });
+  </script>
+</body>
+</html>
